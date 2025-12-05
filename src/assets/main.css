@@ -1,0 +1,12 @@
+/* @import './base.css'; */
+@import "tailwindcss";
+
+/*cSpell:ignore Gungseo */
+@font-face {
+  font-family: 'Gungseo';
+  src: url('@/assets/fonts/残宫书楷.ttf') format('truetype');
+}
+@font-face {
+  font-family: 'YouthTouch';
+  src: url('@/assets/fonts/YouthTouchDemoRegular.ttf') format('truetype');
+}
