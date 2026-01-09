@@ -1,4 +1,7 @@
+import type { VTextField } from "vuetify/components";
+
 export type SpanishAdjective = {
+  id: number,
   english: string,
   spanish: string,
   masculine?: string,
@@ -6,45 +9,15 @@ export type SpanishAdjective = {
   masculinePlural?: string,
   femininePlural?: string,
   irregular?: string,
+  wrongTimes: number,
 }
 
-const spanishAdjectives: SpanishAdjective[] = [
-  {
-    english: 'red',
-    spanish: 'rojo'
-  },
-  {
-    english: 'charming',
-    spanish: 'simpático'
-  },
-  {
-    english: 'long',
-    spanish: 'largo'
-  },
-  {
-    english: 'lazy',
-    spanish: 'perezoso'
-  },
-  {
-    english: 'hot',
-    spanish: 'caliente'
-  },
-  {
-    english: 'funny',
-    spanish: 'chistoso'
-  },
-  {
-    english: 'crazy',
-    spanish: 'cosa'
-  },
-  {
-    english: 'blond',
-    spanish: 'rubio'
-  },
-  {
-    english: 'brunette',
-    spanish: 'moreno'
-  },
-]
-
-export default spanishAdjectives;
+export type TestSpanishAdjective = SpanishAdjective & {
+  testSpanish?: string,
+  testSpanishField?: VTextField,
+  testMasculine?: string,
+  testFeminine?: string,
+  testMasculinePlural?: string,
+  testFemininePlural?: string,
+  testIrregular?: string,
+}

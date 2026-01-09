@@ -16,8 +16,13 @@
     "format": "prettier --write src/"
   },
   "dependencies": {
+    "@netlify/functions": "^5.1.1",
     "@tailwindcss/vite": "^4.1.17",
+    "axios": "^1.13.2",
+    "cors": "^2.8.5",
+    "dotenv": "^17.2.3",
     "lodash": "^4.17.21",
+    "pg": "^8.16.3",
     "pinia": "^3.0.3",
     "tailwindcss": "^4.1.17",
     "vue": "^3.5.22",
@@ -31,6 +36,7 @@
     "@tsconfig/node22": "^22.0.2",
     "@types/lodash": "^4.17.21",
     "@types/node": "^22.18.11",
+    "@types/pg": "^8.16.0",
     "@vitejs/plugin-vue": "^6.0.1",
     "@vitejs/plugin-vue-jsx": "^5.1.1",
     "@vue/eslint-config-prettier": "^10.2.0",
