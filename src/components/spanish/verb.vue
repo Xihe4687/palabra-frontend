@@ -60,12 +60,15 @@
                 </template>
               </v-dialog>
             </div>
+            <div class="absolute left-4 top-0">
+              <v-checkbox label="lazy" v-model="lazy" :color="colors.main"></v-checkbox>
+            </div>
             <div class="text-2xl font-bold mx-auto w-[70%] flex justify-center mb-10">{{ item.english }}</div>
             <div class="flex flex-wrap gap-x-10 gap-y-5 justify-center">
               <div class="w-[40%]" v-for="(value, key) in testAnsPairs" :key="key">
                 <spanish-text-field v-model="item[key]"
                   :ref="el => value === 'infinity' ? item.testSpanishField = el as VTextField : undefined"
-                  :rules="index === page ? [compareAnswer(item[key], item[value])] : []">
+                  :rules="(index === page && !lazy) || (index === page && lazy && key === 'testInfinity') ? [compareAnswer(item[key], item[value])] : []">
                   <template #prepend>
                     <div class="w-20">{{ value }}</div>
                   </template>
@@ -115,6 +118,10 @@ async function handleKeyDown(e: KeyboardEvent) {
     e.preventDefault();
     retestVerbs();
   }
+  if (e.altKey && e.key.toLowerCase() === 'l') {
+    e.preventDefault();
+    lazy.value = !lazy.value;
+  }
 }
 // -------------- end event ----------------
 
@@ -128,10 +135,11 @@ const emits = defineEmits(['passedSign']);
 function passedSign() {
   emits('passedSign');
 }
+const lazy = ref(false);
 const verbValidated = ref(true);
 async function checkVerbs(item: TestSpanishVerb) {
-  const validation = await formVerb.value!.validate();
-  if (validation.valid) {
+  const validation = (await formVerb.value!.validate()).valid;
+  if (validation) {
     passedSign();
     page.value = (page.value + 1) % randomVerbs.value.length;
     await nextTick();
