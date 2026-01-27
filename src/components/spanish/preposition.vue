@@ -69,6 +69,35 @@
                   </v-card>
                 </template>
               </v-dialog>
+              <v-dialog width="50%">
+                <template #activator="{ props }">
+                  <v-btn :color="colors.main" v-bind="props" icon="mdi-magnify" title="Search"></v-btn>
+                </template>
+                <template #default="{ isActive }">
+                  <v-card>
+                    <v-card-title class="bg-[#248A3D] text-white">
+                      <div class="flex justify-between">
+                        <div class="leading-10">Search Preposition</div>
+                        <v-btn variant="text" icon="mdi-close" @click="isActive.value = false" size="40"></v-btn>
+                      </div>
+                    </v-card-title>
+                    <div class="mx-auto w-[70%] mt-4">
+                      <v-autocomplete placeholder="Search Preposition" :items="allPreps" item-title="spanish">
+                        <template v-slot:item="{ item }">
+                          <v-list-item>
+                            <template v-slot:title>
+                              <div>
+                                <span><strong>{{ item.raw.spanish }},&nbsp;</strong></span>
+                                <span>{{ item.raw.english }}</span>
+                              </div>
+                            </template>
+                          </v-list-item>
+                        </template>
+                      </v-autocomplete>
+                    </div>
+                  </v-card>
+                </template>
+              </v-dialog>
             </div>
             <div class="text-2xl font-bold mx-auto w-[70%] flex justify-center mb-10">{{ item.english }}</div>
             <div class="w-[70%] mx-auto my-5">
@@ -100,6 +129,7 @@ import { VForm, VTextField } from 'vuetify/components';
 import SpanishTextField from './SpanishTextField.vue';
 onMounted(async () => {
   await pickPreps();
+  allPreps.value = (await SpanishPrepApi.getSpanishPreps())!.sort((a, b) => a.spanish.localeCompare(b.spanish));
   document.addEventListener('keydown', handleKeyDown)
 })
 onUnmounted(() => {
@@ -126,6 +156,7 @@ async function handleKeyDown(e: KeyboardEvent) {
 const page = defineModel<number>('page', { required: true });
 const randomPreps = ref<TestSpanishPreposition[]>([]);
 const formPrep = ref<VForm | null>(null);
+const allPreps = ref<SpanishPrepositionData[]>([]);
 // --------------- end fields --------------------
 
 // ------------- function --------------
@@ -167,7 +198,7 @@ async function pickPreps() {
 }
 // --------------end function --------------
 // ---------------- add new prep ---------------------
-const newAdv = ref<SpanishPrepositionData>({ id: 0, english: '', spanish: '', wrongTimes: 0 });
+const newAdv = ref<SpanishPrepositionData>({ id: 0, english: '', spanish: '', wrongTimes: 5 });
 async function addNewPrep() {
   await SpanishPrepApi.postSpanishPrep(newAdv.value);
   newAdv.value.id = 0;

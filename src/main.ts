@@ -32,7 +32,14 @@ const vuetify = createVuetify({
       bgColor: '#F0F8FF',
       density: 'compact',
       autoComplete: 'off'
-    }
+    },
+    VAutocomplete: {
+      variant: 'solo',
+      bgColor: '#F0F8FF',
+      density: 'compact',
+      autoComplete: 'off'
+    },
+
   }
 })
 

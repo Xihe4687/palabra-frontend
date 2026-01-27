@@ -111,6 +111,35 @@
                   </v-card>
                 </template>
               </v-dialog>
+              <v-dialog width="50%">
+                <template #activator="{ props }">
+                  <v-btn :color="colors.main" v-bind="props" icon="mdi-magnify" title="Search"></v-btn>
+                </template>
+                <template #default="{ isActive }">
+                  <v-card>
+                    <v-card-title class="bg-[#248A3D] text-white">
+                      <div class="flex justify-between">
+                        <div class="leading-10">Search Noun</div>
+                        <v-btn variant="text" icon="mdi-close" @click="isActive.value = false" size="40"></v-btn>
+                      </div>
+                    </v-card-title>
+                    <div class="mx-auto w-[70%] mt-4">
+                      <v-autocomplete placeholder="Search Noun" :items="allNouns" item-title="spanish">
+                        <template v-slot:item="{ item }">
+                          <v-list-item>
+                            <template v-slot:title>
+                              <div>
+                                <span><strong>{{ item.raw.spanish }},&nbsp;</strong></span>
+                                <span>{{ item.raw.english }}</span>
+                              </div>
+                            </template>
+                          </v-list-item>
+                        </template>
+                      </v-autocomplete>
+                    </div>
+                  </v-card>
+                </template>
+              </v-dialog>
             </div>
             <div class="text-2xl font-bold mx-auto w-[70%] flex justify-center mb-10">{{ item.english }}</div>
             <div class="w-[70%] mx-auto my-5">
@@ -166,6 +195,7 @@ import { VForm, VTextField } from 'vuetify/components';
 import SpanishTextField from './SpanishTextField.vue';
 onMounted(async () => {
   await pickNouns();
+  allNouns.value = (await SpanishNounApi.getSpanishNouns())!.sort((a, b) => a.spanish.localeCompare(b.spanish));
   document.addEventListener('keydown', handleKeyDown)
 })
 onUnmounted(() => {
@@ -192,6 +222,7 @@ async function handleKeyDown(e: KeyboardEvent) {
 const page = defineModel<number>('page', { required: true });
 const randomNouns = ref<TestSpanishNoun[]>([]);
 const formNoun = ref<VForm | null>(null);
+const allNouns = ref<SpanishNoun[]>([]);
 // --------------- end fields --------------------
 
 // ------------- function --------------
@@ -233,7 +264,7 @@ async function pickNouns() {
 }
 // --------------end function --------------
 // ---------------- add new noun ---------------------
-const newNoun = ref<SpanishNoun>({ id: 0, english: '', spanish: '', wrongTimes: 0 });
+const newNoun = ref<SpanishNoun>({ id: 0, english: '', spanish: '', wrongTimes: 5 });
 async function addNewNoun() {
   await SpanishNounApi.postSpanishNoun(newNoun.value);
   newNoun.value.id = 0;
@@ -245,7 +276,7 @@ async function addNewNoun() {
 
 // --------------- modify noun ----------------------
 async function modifyNoun(item: TestSpanishNoun) {
-  const { testSpanish, testGender, testPlural, testIrregular, ...rest } = item;
+  const { testSpanish, testGender, testPlural, testIrregular, testSpanishField, ...rest } = item;
   await SpanishNounApi.putSpanishNoun(rest);
 }
 // ---------------- end modify noun ---------------

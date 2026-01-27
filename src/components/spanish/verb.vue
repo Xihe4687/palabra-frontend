@@ -19,6 +19,13 @@
                   <v-card>
                     <v-card-title class="bg-[#248A3D] text-white">Add New Word</v-card-title>
                     <div class="flex flex-wrap gap-5 justify-center mt-5">
+                      <div class="w-[40%]">
+                        <spanish-text-field v-model="newVerb.english">
+                          <template #prepend>
+                            <div class="w-20">English</div>
+                          </template>
+                        </spanish-text-field>
+                      </div>
                       <div v-for="value in testAnsPairs" class="w-[40%]">
                         <spanish-text-field v-model="newVerb[value]">
                           <template #prepend>
@@ -56,6 +63,35 @@
                         @click="modifyVerb(item); isActive.value = false">Confirm</v-btn>
                       <v-btn :color="colors.main" variant="flat" @click="isActive.value = false;">Cancel</v-btn>
                     </v-card-actions>
+                  </v-card>
+                </template>
+              </v-dialog>
+              <v-dialog width="50%">
+                <template #activator="{ props }">
+                  <v-btn :color="colors.main" v-bind="props" icon="mdi-magnify" title="Search"></v-btn>
+                </template>
+                <template #default="{ isActive }">
+                  <v-card>
+                    <v-card-title class="bg-[#248A3D] text-white">
+                      <div class="flex justify-between">
+                        <div class="leading-10">Search Verb</div>
+                        <v-btn variant="text" icon="mdi-close" @click="isActive.value = false" size="40"></v-btn>
+                      </div>
+                    </v-card-title>
+                    <div class="mx-auto w-[70%] mt-4">
+                      <v-autocomplete placeholder="Search Verb" :items="allVerbs" item-title="infinity">
+                        <template v-slot:item="{ item }">
+                          <v-list-item>
+                            <template v-slot:title>
+                              <div>
+                                <span><strong>{{ item.raw.infinity }},&nbsp;</strong></span>
+                                <span>{{ item.raw.english }}</span>
+                              </div>
+                            </template>
+                          </v-list-item>
+                        </template>
+                      </v-autocomplete>
+                    </div>
                   </v-card>
                 </template>
               </v-dialog>
@@ -98,6 +134,7 @@ import { testAnsPairs } from '@/constants/spanish/verb';
 import type { Common } from '@/constants/common';
 import SpanishTextField from './SpanishTextField.vue';
 onMounted(async () => {
+  allVerbs.value = (await SpanishVerbApi.getSpanishVerbs()).sort((a, b) => a.infinity.localeCompare(b.infinity));
   await pickVerbs();
   document.addEventListener('keydown', handleKeyDown)
 })
@@ -129,6 +166,7 @@ async function handleKeyDown(e: KeyboardEvent) {
 const page = defineModel<number>('page', { required: true });
 const randomVerbs = ref<TestSpanishVerb[]>([]);
 const formVerb = ref<VForm | null>(null);
+const allVerbs = ref<(SpanishVerb & Common)[]>([]);
 // --------------- end fields --------------------
 // ------------- function --------------
 const emits = defineEmits(['passedSign']);
@@ -172,7 +210,7 @@ async function pickVerbs() {
 }
 // --------------end function --------------
 // ---------------- add new noun ---------------------
-const newVerb = ref<SpanishVerb & Common>({ id: 0, english: '', infinity: '', wrongTimes: 0 });
+const newVerb = ref<SpanishVerb & Common>({ id: 0, english: '', infinity: '', wrongTimes: 5 });
 async function addNewVerb() {
   await SpanishVerbApi.postSpanishVerb(newVerb.value);
   newVerb.value.id = 0;
