@@ -193,6 +193,7 @@ import { compareAnswer } from '@/utilities/rule';
 import { nextTick, onMounted, onUnmounted, ref } from 'vue';
 import { VForm, VTextField } from 'vuetify/components';
 import SpanishTextField from './SpanishTextField.vue';
+import { promptMessage } from '@/utilities/prompt';
 onMounted(async () => {
   await pickNouns();
   allNouns.value = (await SpanishNounApi.getSpanishNouns())!.sort((a, b) => a.spanish.localeCompare(b.spanish));
@@ -232,52 +233,80 @@ function passedSign() {
 }
 const nounValidated = ref(true);
 async function checkNouns(item: TestSpanishNoun) {
-  const validation = await formNoun.value!.validate();
-  if (validation.valid) {
-    passedSign();
-    page.value = (page.value + 1) % randomNouns.value.length;
-    await nextTick();
-    randomNouns.value[page.value]?.testSpanishField?.focus();
-    if (nounValidated.value) {
-      item.wrongTimes > 0 ? item.wrongTimes-- : item.wrongTimes = 0;
+  try {
+    const validation = await formNoun.value!.validate();
+    if (validation.valid) {
+      passedSign();
+      page.value = (page.value + 1) % randomNouns.value.length;
+      await nextTick();
+      randomNouns.value[page.value]?.testSpanishField?.focus();
+      if (nounValidated.value) {
+        item.wrongTimes > 0 ? item.wrongTimes-- : item.wrongTimes = 0;
+      }
+      nounValidated.value = true;
+    } else {
+      nounValidated.value = false;
+      item.wrongTimes++;
     }
-    nounValidated.value = true;
-  } else {
-    nounValidated.value = false;
-    item.wrongTimes++;
+    const { testGender, testSpanish, testSpanishField, testPlural, testIrregular, ...rest } = item;
+    await SpanishNounApi.putSpanishNoun(rest);
+  } catch (error) {
+    promptMessage({
+      message: `Failed to save the noun.\n${error}`,
+      color: 'error',
+    })
   }
-  const { testGender, testSpanish, testSpanishField, testPlural, testIrregular, ...rest } = item;
-  await SpanishNounApi.putSpanishNoun(rest);
 }
 function retestNouns() {
   formNoun.value!.reset();
   randomNouns.value[page.value]?.testSpanishField?.focus();
 }
 async function pickNouns() {
-  // formNoun.value!.reset();
-  randomNouns.value.splice(0);
-  page.value = 0;
-  const nouns = await SpanishNounApi.getRandomSpanishNouns();
-  Object.assign(randomNouns.value, nouns);
-  await nextTick();
-  randomNouns.value[0]?.testSpanishField?.focus();
+  try {
+    // formNoun.value!.reset();
+    randomNouns.value.splice(0);
+    page.value = 0;
+    const nouns = await SpanishNounApi.getRandomSpanishNouns();
+    Object.assign(randomNouns.value, nouns);
+    await nextTick();
+    randomNouns.value[0]?.testSpanishField?.focus();
+  } catch (error) {
+    promptMessage({
+      message: `Failed to pick nouns.\n${error}`,
+      color: 'error',
+    })
+  }
 }
 // --------------end function --------------
 // ---------------- add new noun ---------------------
 const newNoun = ref<SpanishNoun>({ id: 0, english: '', spanish: '', wrongTimes: 5 });
 async function addNewNoun() {
-  await SpanishNounApi.postSpanishNoun(newNoun.value);
-  newNoun.value.id = 0;
-  newNoun.value.english = '';
-  newNoun.value.spanish = '';
-  newNoun.value.gender = undefined;
+  try {
+    await SpanishNounApi.postSpanishNoun(newNoun.value);
+    newNoun.value.id = 0;
+    newNoun.value.english = '';
+    newNoun.value.spanish = '';
+    newNoun.value.gender = undefined;
+  } catch (error) {
+    promptMessage({
+      message: `Failed to add a new noun.\n${error}`,
+      color: 'error',
+    })
+  }
 }
 // --------------- end add new noun -------------------
 
 // --------------- modify noun ----------------------
 async function modifyNoun(item: TestSpanishNoun) {
-  const { testSpanish, testGender, testPlural, testIrregular, testSpanishField, ...rest } = item;
-  await SpanishNounApi.putSpanishNoun(rest);
+  try {
+    const { testSpanish, testGender, testPlural, testIrregular, testSpanishField, ...rest } = item;
+    await SpanishNounApi.putSpanishNoun(rest);
+  } catch (error) {
+    promptMessage({
+      message: `Failed to modify the noun.\n${error}`,
+      color: 'error',
+    })
+  }
 }
 // ---------------- end modify noun ---------------
 </script>

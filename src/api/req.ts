@@ -10,6 +10,21 @@ const webApi = axios.create({
   timeout: 3000,
   baseURL: 'http://localhost:4000/'
 })
+
+function handleApiError(error: unknown): never {
+  if (axios.isAxiosError(error)) {
+    if (error.response?.data.Errors) {
+      throw error.response?.data.Errors;
+    }
+    else if (error.response?.data.detail) {
+      throw error.response?.data.detail;
+    } else {
+      throw error.message;
+    }
+  } else {
+    throw error;
+  }
+}
 // #region Spanish Noun Api
 export const SpanishNounApi = {
   getSpanishNoun: async (id: number) => {
@@ -20,6 +35,7 @@ export const SpanishNounApi = {
       return noun;
     } catch (error) {
       console.error(error);
+      handleApiError(error);
     }
   },
   getSpanishNouns: async () => {
@@ -30,6 +46,7 @@ export const SpanishNounApi = {
       return noun;
     } catch (error) {
       console.error(error);
+      handleApiError(error);
     }
   },
   getRandomSpanishNouns: async (limit?: number) => {
@@ -40,6 +57,7 @@ export const SpanishNounApi = {
       return randomNouns;
     } catch (error) {
       console.error(error);
+      handleApiError(error);
     }
   },
   putSpanishNoun: async (item: SpanishNoun) => {
@@ -50,6 +68,7 @@ export const SpanishNounApi = {
       return noun;
     } catch (error) {
       console.error(error);
+      handleApiError(error);
     }
   },
 
@@ -61,6 +80,7 @@ export const SpanishNounApi = {
       return noun;
     } catch (error) {
       console.error(error);
+      handleApiError(error);
     }
   }
 
@@ -77,6 +97,7 @@ export const SpanishAdjApi = {
       return adjs;
     } catch (error) {
       console.error(error);
+      handleApiError(error);
     }
   },
   getSpanishAdj: async (id: number) => {
@@ -87,6 +108,7 @@ export const SpanishAdjApi = {
       return adj;
     } catch (error) {
       console.error(error);
+      handleApiError(error);
     }
   },
   getRandomSpanishAdjs: async (limit?: number) => {
@@ -97,6 +119,7 @@ export const SpanishAdjApi = {
       return adj;
     } catch (error) {
       console.error(error);
+      handleApiError(error);
     }
   },
   putSpanishAdj: async (item: SpanishAdjective) => {
@@ -107,6 +130,7 @@ export const SpanishAdjApi = {
       return adj;
     } catch (error) {
       console.error(error);
+      handleApiError(error);
     }
   },
   postSpanishAdj: async (item: SpanishAdjective) => {
@@ -117,6 +141,7 @@ export const SpanishAdjApi = {
       return adj;
     } catch (error) {
       console.error(error);
+      handleApiError(error);
     }
   }
 }
@@ -132,6 +157,7 @@ export const SpanishVerbApi = {
       return verbs;
     } catch (error) {
       console.error(error);
+      handleApiError(error);
     }
   },
   getSpanishVerb: async (id: number) => {
@@ -142,6 +168,7 @@ export const SpanishVerbApi = {
       return verb;
     } catch (error) {
       console.error(error);
+      handleApiError(error);
     }
   },
   getRandomSpanishVerb: async (limit?: number) => {
@@ -152,6 +179,7 @@ export const SpanishVerbApi = {
       return verbs;
     } catch (error) {
       console.error(error);
+      handleApiError(error);
     }
   },
   putSpanishVerb: async (item: SpanishVerb & Common) => {
@@ -162,6 +190,7 @@ export const SpanishVerbApi = {
       return verb;
     } catch (error) {
       console.error(error);
+      handleApiError(error);
     }
   },
   postSpanishVerb: async (item: SpanishVerb & Common) => {
@@ -172,6 +201,7 @@ export const SpanishVerbApi = {
       return verb;
     } catch (error) {
       console.error(error);
+      handleApiError(error);
     }
   }
 }
@@ -187,6 +217,7 @@ export const SpanishAdverbApi = {
       return advs;
     } catch (error) {
       console.error(error);
+      handleApiError(error);
     }
   },
   getSpanishAdv: async (id: number) => {
@@ -197,6 +228,7 @@ export const SpanishAdverbApi = {
       return adv;
     } catch (error) {
       console.error(error);
+      handleApiError(error);
     }
   },
   getRandomSpanishAdv: async (limit?: number) => {
@@ -207,6 +239,7 @@ export const SpanishAdverbApi = {
       return advs;
     } catch (error) {
       console.error(error);
+      handleApiError(error);
     }
   },
   putSpanishAdverb: async (item: SpanishAdverbData) => {
@@ -217,6 +250,7 @@ export const SpanishAdverbApi = {
       return adv;
     } catch (error) {
       console.error(error);
+      handleApiError(error);
     }
   },
   postSpanishAdverb: async (item: SpanishAdverbData) => {
@@ -227,6 +261,7 @@ export const SpanishAdverbApi = {
       return adv;
     } catch (error) {
       console.error(error);
+      handleApiError(error);
     }
   }
 }
@@ -241,6 +276,7 @@ export const SpanishPrepApi = {
       return preps;
     } catch (error) {
       console.error(error);
+      handleApiError(error);
     }
   },
   getSpanishPrep: async (id: number) => {
@@ -251,6 +287,7 @@ export const SpanishPrepApi = {
       return prep;
     } catch (error) {
       console.error(error);
+      handleApiError(error);
     }
   },
   getRandomSpanishPrep: async (limit?: number) => {
@@ -261,6 +298,7 @@ export const SpanishPrepApi = {
       return preps;
     } catch (error) {
       console.error(error);
+      handleApiError(error);
     }
   },
   putSpanishPrep: async (item: SpanishPrepositionData) => {
@@ -271,6 +309,7 @@ export const SpanishPrepApi = {
       return prep;
     } catch (error) {
       console.error(error);
+      handleApiError(error);
     }
   },
   postSpanishPrep: async (item: SpanishPrepositionData) => {
@@ -281,6 +320,7 @@ export const SpanishPrepApi = {
       return prep;
     } catch (error) {
       console.error(error);
+      handleApiError(error);
     }
   }
 }

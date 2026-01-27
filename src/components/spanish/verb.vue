@@ -133,6 +133,7 @@ import { VForm, VTextField } from 'vuetify/components';
 import { testAnsPairs } from '@/constants/spanish/verb';
 import type { Common } from '@/constants/common';
 import SpanishTextField from './SpanishTextField.vue';
+import { promptMessage } from '@/utilities/prompt';
 onMounted(async () => {
   allVerbs.value = (await SpanishVerbApi.getSpanishVerbs()).sort((a, b) => a.infinity.localeCompare(b.infinity));
   await pickVerbs();
@@ -176,22 +177,29 @@ function passedSign() {
 const lazy = ref(false);
 const verbValidated = ref(true);
 async function checkVerbs(item: TestSpanishVerb) {
-  const validation = (await formVerb.value!.validate()).valid;
-  if (validation) {
-    passedSign();
-    page.value = (page.value + 1) % randomVerbs.value.length;
-    await nextTick();
-    randomVerbs.value[page.value]?.testSpanishField?.focus();
-    if (verbValidated.value) {
-      item.wrongTimes > 0 ? item.wrongTimes-- : item.wrongTimes = 0;
+  try {
+    const validation = (await formVerb.value!.validate()).valid;
+    if (validation) {
+      passedSign();
+      page.value = (page.value + 1) % randomVerbs.value.length;
+      await nextTick();
+      randomVerbs.value[page.value]?.testSpanishField?.focus();
+      if (verbValidated.value) {
+        item.wrongTimes > 0 ? item.wrongTimes-- : item.wrongTimes = 0;
+      }
+      verbValidated.value = true;
+    } else {
+      verbValidated.value = false;
+      item.wrongTimes++;
     }
-    verbValidated.value = true;
-  } else {
-    verbValidated.value = false;
-    item.wrongTimes++;
+    const { testInfinity, testHave, testIng, testPast1, testPast1s, testPast3, testPast3s, testPresent1, testPresent1s, testPresent3, testPresent3s, testSpanishField, ...rest } = item;
+    await SpanishVerbApi.putSpanishVerb(rest);
+  } catch (error) {
+    promptMessage({
+      message: `Failed to save the verb.\n${error}`,
+      color: 'error'
+    })
   }
-  const { testInfinity, testHave, testIng, testPast1, testPast1s, testPast3, testPast3s, testPresent1, testPresent1s, testPresent3, testPresent3s, testSpanishField, ...rest } = item;
-  await SpanishVerbApi.putSpanishVerb(rest);
 }
 
 function retestVerbs() {
@@ -200,29 +208,50 @@ function retestVerbs() {
 }
 
 async function pickVerbs() {
-  // retestAdjectives();
-  randomVerbs.value.splice(0);
-  page.value = 0;
-  const verbs = await SpanishVerbApi.getRandomSpanishVerb();
-  Object.assign(randomVerbs.value, verbs);
-  await nextTick();
-  randomVerbs.value[0]?.testSpanishField?.focus();
+  try {
+    // retestAdjectives();
+    randomVerbs.value.splice(0);
+    page.value = 0;
+    const verbs = await SpanishVerbApi.getRandomSpanishVerb();
+    Object.assign(randomVerbs.value, verbs);
+    await nextTick();
+    randomVerbs.value[0]?.testSpanishField?.focus();
+  } catch (error) {
+    promptMessage({
+      message: `Failed to pick verbs.\n${error}`,
+      color: 'error'
+    })
+  }
 }
 // --------------end function --------------
 // ---------------- add new noun ---------------------
 const newVerb = ref<SpanishVerb & Common>({ id: 0, english: '', infinity: '', wrongTimes: 5 });
 async function addNewVerb() {
-  await SpanishVerbApi.postSpanishVerb(newVerb.value);
-  newVerb.value.id = 0;
-  newVerb.value.english = '';
-  newVerb.value.infinity = '';
+  try {
+    await SpanishVerbApi.postSpanishVerb(newVerb.value);
+    newVerb.value.id = 0;
+    newVerb.value.english = '';
+    newVerb.value.infinity = '';
+  } catch (error) {
+    promptMessage({
+      message: `Failed to add a new verb.\n${error}`,
+      color: 'error',
+    })
+  }
 }
 // --------------- end add new noun -------------------
 
 // --------------- modify noun ----------------------
 async function modifyVerb(item: TestSpanishVerb) {
-  const { testInfinity, testHave, testIng, testPast1, testPast1s, testPast3, testPast3s, testPresent1, testPresent1s, testPresent3, testPresent3s, testSpanishField, ...rest } = item;
-  await SpanishVerbApi.putSpanishVerb(rest);
+  try {
+    const { testInfinity, testHave, testIng, testPast1, testPast1s, testPast3, testPast3s, testPresent1, testPresent1s, testPresent3, testPresent3s, testSpanishField, ...rest } = item;
+    await SpanishVerbApi.putSpanishVerb(rest);
+  } catch (error) {
+    promptMessage({
+      message: `Failed to modify the verb.\n${error}`,
+      color: 'error'
+    })
+  }
 }
 // ---------------- end modify noun ---------------
 </script>

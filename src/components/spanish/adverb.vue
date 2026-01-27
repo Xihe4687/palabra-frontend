@@ -127,6 +127,7 @@ import { compareAnswer } from '@/utilities/rule';
 import { nextTick, onMounted, onUnmounted, ref } from 'vue';
 import { VForm, VTextField } from 'vuetify/components';
 import SpanishTextField from './SpanishTextField.vue';
+import { promptMessage } from '@/utilities/prompt';
 onMounted(async () => {
   await pickAdvs();
   allAdvs.value = (await SpanishAdverbApi.getSpanishAdvs())!.sort((a, b) => a.spanish.localeCompare(b.spanish));
@@ -166,52 +167,79 @@ function passedSign() {
 }
 const advValidated = ref(true);
 async function checkAdvs(item: TestSpanishAdverb) {
-  const validation = await formAdv.value!.validate();
-  if (validation.valid) {
-    passedSign();
-    page.value = (page.value + 1) % randomAdvs.value.length;
-    await nextTick();
-    randomAdvs.value[page.value]?.testSpanishField?.focus();
-    if (advValidated.value) {
-      item.wrongTimes > 0 ? item.wrongTimes-- : item.wrongTimes = 0;
+  try {
+    const validation = await formAdv.value!.validate();
+    if (validation.valid) {
+      passedSign();
+      page.value = (page.value + 1) % randomAdvs.value.length;
+      await nextTick();
+      randomAdvs.value[page.value]?.testSpanishField?.focus();
+      if (advValidated.value) {
+        item.wrongTimes > 0 ? item.wrongTimes-- : item.wrongTimes = 0;
+      }
+      advValidated.value = true;
+    } else {
+      advValidated.value = false;
+      item.wrongTimes++;
     }
-    advValidated.value = true;
-  } else {
-    advValidated.value = false;
-    item.wrongTimes++;
+    const { testSpanish, testSpanishField, ...rest } = item;
+    await SpanishAdverbApi.putSpanishAdverb(rest);
+  } catch (error) {
+    promptMessage({
+      message: `Failed to save the adverb.\n${error}`,
+      color: 'error',
+    })
   }
-  const { testSpanish, testSpanishField, ...rest } = item;
-  await SpanishAdverbApi.putSpanishAdverb(rest);
 }
 function retestAdvs() {
   formAdv.value!.reset();
   randomAdvs.value[page.value]?.testSpanishField?.focus();
 }
 async function pickAdvs() {
-  // formNoun.value!.reset();
-  randomAdvs.value.splice(0);
-  page.value = 0;
-  const nouns = await SpanishAdverbApi.getRandomSpanishAdv();
-  Object.assign(randomAdvs.value, nouns);
-  await nextTick();
-  randomAdvs.value[0]?.testSpanishField?.focus();
+  try {
+    // formNoun.value!.reset();
+    randomAdvs.value.splice(0);
+    page.value = 0;
+    const nouns = await SpanishAdverbApi.getRandomSpanishAdv();
+    Object.assign(randomAdvs.value, nouns);
+    await nextTick();
+    randomAdvs.value[0]?.testSpanishField?.focus();
+  } catch (error) {
+    promptMessage({
+      message: `Failed to pick adverbs.\n${error}`,
+      color: 'error'
+    })
+  }
 }
 // --------------end function --------------
 // ---------------- add new adv ---------------------
 const newAdv = ref<SpanishAdverbData>({ id: 0, english: '', spanish: '', wrongTimes: 5 });
 async function addNewAdv() {
-  await SpanishAdverbApi.postSpanishAdverb(newAdv.value);
-  newAdv.value.id = 0;
-  newAdv.value.english = '';
-  newAdv.value.spanish = '';
-  newAdv.value.wrongTimes = 0;
+  try {
+    await SpanishAdverbApi.postSpanishAdverb(newAdv.value);
+    newAdv.value.id = 0;
+    newAdv.value.english = '';
+    newAdv.value.spanish = '';
+  } catch (error) {
+    promptMessage({
+      message: `Failed to add a new adverb,\n${error}`,
+      color: 'error'
+    })
+  }
 }
 // --------------- end add new adv -------------------
 
 // --------------- modify adv ----------------------
 async function modifyAdv(item: TestSpanishAdverb) {
-  const { testSpanish, testSpanishField, ...rest } = item;
-  await SpanishAdverbApi.putSpanishAdverb(rest);
+  try {
+    const { testSpanish, testSpanishField, ...rest } = item;
+    await SpanishAdverbApi.putSpanishAdverb(rest);
+  } catch (error) {
+    promptMessage({
+      message: `Failed to  modify the adverb.\n${error}`,
+      color: 'error'
+    })
+  }
 }
 // ---------------- end modify adv ---------------
 </script>

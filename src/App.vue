@@ -3,6 +3,8 @@
 import { ref, watch, } from 'vue';
 import colors from './constants/color';
 import router from './router';
+import Prompts from './components/Prompts.vue';
+import promptList from './utilities/prompt';
 const language = ref([]);
 const languages = ref([
   'English',
@@ -44,6 +46,7 @@ watch(language, v => {
       <router-view></router-view>
     </v-main>
   </v-app>
+  <prompts :list="promptList"></prompts>
 </template>
 
 <style scoped>

@@ -237,6 +237,7 @@ import { compareAnswer } from '@/utilities/rule';
 import { nextTick, onMounted, onUnmounted, ref } from 'vue';
 import { VForm, VTextField } from 'vuetify/components';
 import SpanishTextField from './SpanishTextField.vue';
+import { promptMessage } from '@/utilities/prompt';
 onMounted(async () => {
   await pickAdjectives();
   allAdjs.value = (await SpanishAdjApi.getSpanishAdjs())!.sort((a, b) => a.spanish.localeCompare(b.spanish));
@@ -276,22 +277,29 @@ function passedSign() {
 }
 const adjValidated = ref(true);
 async function checkAdjectives(item: TestSpanishAdjective) {
-  const validation = await formAdjective.value!.validate();
-  if (validation.valid) {
-    passedSign();
-    page.value = (page.value + 1) % randomAdjectives.value.length;
-    await nextTick();
-    randomAdjectives.value[page.value]?.testSpanishField?.focus();
-    if (adjValidated.value) {
-      item.wrongTimes > 0 ? item.wrongTimes-- : item.wrongTimes = 0;
+  try {
+    const validation = await formAdjective.value!.validate();
+    if (validation.valid) {
+      passedSign();
+      page.value = (page.value + 1) % randomAdjectives.value.length;
+      await nextTick();
+      randomAdjectives.value[page.value]?.testSpanishField?.focus();
+      if (adjValidated.value) {
+        item.wrongTimes > 0 ? item.wrongTimes-- : item.wrongTimes = 0;
+      }
+      adjValidated.value = true;
+    } else {
+      adjValidated.value = false;
+      item.wrongTimes++;
     }
-    adjValidated.value = true;
-  } else {
-    adjValidated.value = false;
-    item.wrongTimes++;
+    const { testMasculine, testMasculinePlural, testFeminine, testFemininePlural, testSpanish, testSpanishField, testIrregular, ...rest } = item;
+    await SpanishAdjApi.putSpanishAdj(rest);
+  } catch (error) {
+    promptMessage({
+      message: `Failed to save the adjective.\n${error}`,
+      color: 'error',
+    })
   }
-  const { testMasculine, testMasculinePlural, testFeminine, testFemininePlural, testSpanish, testSpanishField, testIrregular, ...rest } = item;
-  await SpanishAdjApi.putSpanishAdj(rest);
 }
 
 function retestAdjectives() {
@@ -300,29 +308,50 @@ function retestAdjectives() {
 }
 
 async function pickAdjectives() {
-  // retestAdjectives();
-  randomAdjectives.value.splice(0);
-  page.value = 0;
-  const adjs = await SpanishAdjApi.getRandomSpanishAdjs();
-  Object.assign(randomAdjectives.value, adjs);
-  await nextTick();
-  randomAdjectives.value[0]?.testSpanishField?.focus();
+  try {
+    // retestAdjectives();
+    randomAdjectives.value.splice(0);
+    page.value = 0;
+    const adjs = await SpanishAdjApi.getRandomSpanishAdjs();
+    Object.assign(randomAdjectives.value, adjs);
+    await nextTick();
+    randomAdjectives.value[0]?.testSpanishField?.focus();
+  } catch (error) {
+    promptMessage({
+      message: `Failed to pick adjectives.\n${error}`,
+      color: 'error',
+    })
+  }
 }
 // --------------end function --------------
 // ---------------- add new noun ---------------------
 const newAdj = ref<SpanishAdjective>({ id: 0, english: '', spanish: '', wrongTimes: 5 });
 async function addNewAdj() {
-  await SpanishAdjApi.postSpanishAdj(newAdj.value);
-  newAdj.value.id = 0;
-  newAdj.value.english = '';
-  newAdj.value.spanish = '';
+  try {
+    await SpanishAdjApi.postSpanishAdj(newAdj.value);
+    newAdj.value.id = 0;
+    newAdj.value.english = '';
+    newAdj.value.spanish = '';
+  } catch (error) {
+    promptMessage({
+      message: `Failed to add a new adjective.\n${error}`,
+      color: 'error'
+    })
+  }
 }
 // --------------- end add new noun -------------------
 
 // --------------- modify noun ----------------------
 async function modifyAdj(item: TestSpanishAdjective) {
-  const { testMasculine, testMasculinePlural, testFeminine, testFemininePlural, testSpanish, testSpanishField, testIrregular, ...rest } = item;
-  await SpanishAdjApi.putSpanishAdj(rest);
+  try {
+    const { testMasculine, testMasculinePlural, testFeminine, testFemininePlural, testSpanish, testSpanishField, testIrregular, ...rest } = item;
+    await SpanishAdjApi.putSpanishAdj(rest);
+  } catch (error) {
+    promptMessage({
+      message: `Failed to modify the adjective.\n${error}`,
+      color: 'error',
+    })
+  }
 }
 // ---------------- end modify noun ---------------
 </script>

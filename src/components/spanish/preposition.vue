@@ -127,6 +127,7 @@ import { compareAnswer } from '@/utilities/rule';
 import { nextTick, onMounted, onUnmounted, ref } from 'vue';
 import { VForm, VTextField } from 'vuetify/components';
 import SpanishTextField from './SpanishTextField.vue';
+import { promptMessage } from '@/utilities/prompt';
 onMounted(async () => {
   await pickPreps();
   allPreps.value = (await SpanishPrepApi.getSpanishPreps())!.sort((a, b) => a.spanish.localeCompare(b.spanish));
@@ -166,52 +167,80 @@ function passedSign() {
 }
 const prepValidated = ref(true);
 async function checkPreps(item: TestSpanishPreposition) {
-  const validation = await formPrep.value!.validate();
-  if (validation.valid) {
-    passedSign();
-    page.value = (page.value + 1) % randomPreps.value.length;
-    await nextTick();
-    randomPreps.value[page.value]?.testSpanishField?.focus();
-    if (prepValidated.value) {
-      item.wrongTimes > 0 ? item.wrongTimes-- : item.wrongTimes = 0;
+  try {
+    const validation = await formPrep.value!.validate();
+    if (validation.valid) {
+      passedSign();
+      page.value = (page.value + 1) % randomPreps.value.length;
+      await nextTick();
+      randomPreps.value[page.value]?.testSpanishField?.focus();
+      if (prepValidated.value) {
+        item.wrongTimes > 0 ? item.wrongTimes-- : item.wrongTimes = 0;
+      }
+      prepValidated.value = true;
+    } else {
+      prepValidated.value = false;
+      item.wrongTimes++;
     }
-    prepValidated.value = true;
-  } else {
-    prepValidated.value = false;
-    item.wrongTimes++;
+    const { testSpanish, testSpanishField, ...rest } = item;
+    await SpanishPrepApi.putSpanishPrep(rest);
+  } catch (error) {
+    promptMessage({
+      message: `Failed to save the preposition.\n${error}`,
+      color: 'error'
+    })
   }
-  const { testSpanish, testSpanishField, ...rest } = item;
-  await SpanishPrepApi.putSpanishPrep(rest);
 }
 function retestPreps() {
   formPrep.value!.reset();
   randomPreps.value[page.value]?.testSpanishField?.focus();
 }
 async function pickPreps() {
-  // formNoun.value!.reset();
-  randomPreps.value.splice(0);
-  page.value = 0;
-  const nouns = await SpanishPrepApi.getRandomSpanishPrep();
-  Object.assign(randomPreps.value, nouns);
-  await nextTick();
-  randomPreps.value[0]?.testSpanishField?.focus();
+  try {
+    // formNoun.value!.reset();
+    randomPreps.value.splice(0);
+    page.value = 0;
+    const nouns = await SpanishPrepApi.getRandomSpanishPrep();
+    Object.assign(randomPreps.value, nouns);
+    await nextTick();
+    randomPreps.value[0]?.testSpanishField?.focus();
+  } catch (error) {
+    promptMessage({
+      message: `Failed to pick prepositions.\n${error}`,
+      color: 'error',
+    })
+  }
 }
 // --------------end function --------------
 // ---------------- add new prep ---------------------
 const newAdv = ref<SpanishPrepositionData>({ id: 0, english: '', spanish: '', wrongTimes: 5 });
 async function addNewPrep() {
-  await SpanishPrepApi.postSpanishPrep(newAdv.value);
-  newAdv.value.id = 0;
-  newAdv.value.english = '';
-  newAdv.value.spanish = '';
-  newAdv.value.wrongTimes = 0;
+  try {
+    await SpanishPrepApi.postSpanishPrep(newAdv.value);
+    newAdv.value.id = 0;
+    newAdv.value.english = '';
+    newAdv.value.spanish = '';
+    newAdv.value.wrongTimes = 0;
+  } catch (error) {
+    promptMessage({
+      message: `Failed to add a new preposition.\n${error}`,
+      color: 'error',
+    })
+  }
 }
 // --------------- end add new prep -------------------
 
 // --------------- modify prep ----------------------
 async function modifyPrep(item: TestSpanishPreposition) {
-  const { testSpanish, testSpanishField, ...rest } = item;
-  await SpanishPrepApi.putSpanishPrep(rest);
+  try {
+    const { testSpanish, testSpanishField, ...rest } = item;
+    await SpanishPrepApi.putSpanishPrep(rest);
+  } catch (error) {
+    promptMessage({
+      message: `Failed to modify the preposition.\n${error}`,
+      color: 'error'
+    })
+  }
 }
 // ---------------- end modify prep ---------------
 </script>
